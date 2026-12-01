@@ -15,7 +15,7 @@ from .render import render_static_html, render_xray_svg
 
 
 SCHEMA_VERSION = "1.0"
-TOOL_VERSION = "0.1.0-preview.1"
+TOOL_VERSION = "0.1.0-preview.2"
 
 
 def _invalid_report(message: str, error_code: str = "E_INVALID_INPUT", file_path: str | None = None, preset: str | None = None) -> dict[str, Any]:
