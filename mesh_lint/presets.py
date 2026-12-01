@@ -97,7 +97,10 @@ PRESETS: dict[str, PresetConfig] = {
 def _finite_nonnegative(value: object, field: str) -> float:
     if type(value) not in (int, float):
         raise ValueError(f"{field} must be a finite, nonnegative JSON number.")
-    num = float(value)
+    try:
+        num = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{field} must be a finite, nonnegative JSON number.") from exc
     if num < 0.0 or not math.isfinite(num):
         raise ValueError(f"{field} must be a finite, nonnegative JSON number.")
     return num

@@ -267,30 +267,33 @@ class MeshLintCoreTests(unittest.TestCase):
             self.assertEqual(mcp_res.exit_code, cli_res.returncode)
             self.assertEqual(mcp_res.report, cli_report)
 
-        if server.HAS_MCP:
-            from mcp import Client, StdioServerParameters
+    @unittest.skipUnless(server.HAS_MCP, "Optional MCP SDK unavailable; stdio transport not tested.")
+    def test_mcp_stdio_transport(self) -> None:
+        from mcp import Client, StdioServerParameters
 
-            async def _exercise() -> None:
-                params = StdioServerParameters(command=sys.executable, args=["-B", str(ROOT / "server.py")], cwd=ROOT)
-                async with Client(params) as client:
-                    tools = (await client.list_tools()).tools
-                    self.assertEqual([t.name for t in tools], ["mesh_lint_check"])
-                    self.assertTrue(tools[0].annotations.read_only_hint)
-                    self.assertFalse(tools[0].annotations.open_world_hint)
+        async def _exercise() -> None:
+            params = StdioServerParameters(command=sys.executable, args=["-B", str(ROOT / "server.py")], cwd=ROOT)
+            async with Client(params) as client:
+                tools = (await client.list_tools()).tools
+                self.assertEqual([t.name for t in tools], ["mesh_lint_check"])
+                self.assertTrue(tools[0].annotations.read_only_hint)
+                self.assertFalse(tools[0].annotations.open_world_hint)
 
-                    res = await client.call_tool(
-                        "mesh_lint_check",
-                        {"model_path": str(ROOT / "examples" / "crate_pass.glb"), "preset": "webgl-mobile"},
-                    )
-                    self.assertFalse(res.is_error)
-                    expected_code, expected_report, _ = audit_model(
-                        ROOT / "examples" / "crate_pass.glb", preset="webgl-mobile", agent_json=True
-                    )
-                    self.assertEqual(res.structured_content, {"exit_code": expected_code, "report": expected_report})
+                res = await client.call_tool(
+                    "mesh_lint_check",
+                    {"model_path": str(ROOT / "examples" / "crate_pass.glb"), "preset": "webgl-mobile"},
+                )
+                self.assertFalse(res.is_error)
+                expected_code, expected_report, _ = audit_model(
+                    ROOT / "examples" / "crate_pass.glb", preset="webgl-mobile", agent_json=True
+                )
+                self.assertEqual(res.structured_content, {"exit_code": expected_code, "report": expected_report})
 
-            asyncio.run(_exercise())
-        else:
-            self.assertEqual(server.main(), 2)
+        asyncio.run(_exercise())
+
+    @unittest.skipIf(server.HAS_MCP, "MCP SDK installed; missing-dependency fallback not applicable.")
+    def test_mcp_missing_dependency_message(self) -> None:
+        self.assertEqual(server.main(), 2)
 
 
 if __name__ == "__main__":

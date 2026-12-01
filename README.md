@@ -76,6 +76,7 @@ python -B -m unittest discover -s tests -t . -v
 
 - Topology screening inspects triangle edge incidence (`1`, `2`, `>2`) after `0.0001 mm` coordinate welding; passing `topology` does not certify vertex-link manifoldness, absence of self-intersections, or physical manufacturability.
 - Static `.glb` parsing rejects Draco/meshopt/quantization extensions, animations, skins, and morph targets (`exit 2`).
+- GLB parsing is bounded to 64 MiB, 3,000,000 expanded positions, and 1,000,000 expanded triangles. External or unreadable image dimensions are rejected instead of being counted as zero; PNG/JPEG inspection reads headers only. See the [contract](docs/design/contract.md) for parser and topology limits.
 
 ## License
 

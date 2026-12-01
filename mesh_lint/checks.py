@@ -4,7 +4,7 @@ from itertools import permutations
 import math
 from typing import Any
 
-from .parsers import ParsedMesh
+from .parsers import MeshParseError, ParsedMesh
 from .presets import PresetConfig
 
 
@@ -129,6 +129,8 @@ def _is_degenerate_triangle(a: tuple[float, float, float], b: tuple[float, float
     cy = uz * vx - ux * vz
     cz = ux * vy - uy * vx
     area2_sq = cx * cx + cy * cy + cz * cz
+    if not math.isfinite(area2_sq):
+        raise MeshParseError("Triangle coordinates exceed finite topology arithmetic range.")
     return area2_sq <= 1e-18
 
 
@@ -467,6 +469,8 @@ def run_all_checks(
                 if pt[axis] > bbox_max[axis]:
                     bbox_max[axis] = pt[axis]
 
+    if not all(math.isfinite(hi - lo) and math.isfinite(hi + lo) for lo, hi in zip(bbox_min, bbox_max)):
+        raise MeshParseError("Mesh bounds exceed finite arithmetic range.")
     geo = _check_geometry_units(mesh, preset, bbox_min, bbox_max, expected_mm, tolerance_mm)
     topo, diagnostics = _check_topology(mesh, preset)
     pivot = _check_pivot_grounding(preset, bbox_min, bbox_max)

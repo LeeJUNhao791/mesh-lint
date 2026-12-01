@@ -74,9 +74,12 @@ def audit_model(
     except (OSError, MeshParseError, KeyError, IndexError, TypeError, AttributeError, OverflowError, struct.error, ValueError) as exc:
         return 2, _invalid_report(str(exc), error_code="E_INVALID_INPUT", file_path=path_str, preset=preset), None
 
-    overall_status, dimensions, diagnostics = run_all_checks(
-        mesh, preset_cfg, expected_mm=expected_mm, tolerance_mm=tolerance_mm,
-    )
+    try:
+        overall_status, dimensions, diagnostics = run_all_checks(
+            mesh, preset_cfg, expected_mm=expected_mm, tolerance_mm=tolerance_mm,
+        )
+    except (MeshParseError, OverflowError) as exc:
+        return 2, _invalid_report(str(exc), file_path=path_str, preset=preset), None
     exit_code = 1 if overall_status == "fail" else 0
 
     report: dict[str, Any] = {

@@ -27,6 +27,9 @@ UNSUPPORTED_GLTF_EXTENSIONS = {
 ALLOWED_REQUIRED_EXTENSIONS = {"KHR_materials_unlit"}
 MAX_STL_BYTES = 64 * 1024 * 1024
 MAX_STL_FACES = 1_000_000
+MAX_GLB_BYTES = 64 * 1024 * 1024
+MAX_GLB_FACES = 1_000_000
+MAX_GLB_VERTICES = 3_000_000
 _ASCII_NUM = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\Z")
 _JPEG_SOF_MARKERS = {
     0xC0, 0xC1, 0xC2, 0xC3,
@@ -115,6 +118,13 @@ def _read_buffer_view(model: dict, data: memoryview, view_id: int, offset: int, 
     length = view["byteLength"]
     layout = struct.Struct("<" + fmt)
     stride = view.get("byteStride", layout.size)
+    component_size = struct.calcsize("<" + fmt[-1])
+    if any(type(v) is not int for v in (start, length, offset, stride)):
+        raise MeshParseError("GLB buffer offsets, lengths, and strides must be integers.")
+    if offset % component_size or (start + offset) % component_size:
+        raise MeshParseError("Misaligned GLB accessor.")
+    if "byteStride" in view and (not 4 <= stride <= 252 or stride % 4):
+        raise MeshParseError("Invalid GLB bufferView byteStride.")
     if stride < layout.size or ("byteStride" in view and not interleaved):
         raise MeshParseError("Invalid GLB bufferView byteStride.")
     if not (0 <= start <= start + length <= len(data) and offset >= 0 and count > 0):
@@ -144,7 +154,7 @@ def _read_accessor(model: dict, data: memoryview, accessor_id: int, *, position:
     component = accessor.get("componentType")
     count = accessor.get("count")
     sparse = accessor.get("sparse")
-    if type(count) is not int or count < 1 or accessor.get("normalized"):
+    if type(count) is not int or not 1 <= count <= MAX_GLB_VERTICES or accessor.get("normalized"):
         raise MeshParseError("Invalid GLB geometry accessor.")
     if position:
         if accessor.get("type") != "VEC3" or component != 5126:
@@ -194,14 +204,24 @@ def _read_accessor(model: dict, data: memoryview, accessor_id: int, *, position:
 
 
 def _node_matrix(node: dict) -> tuple[tuple[float, float, float, float], ...]:
+    for name, size in (("matrix", 16), ("translation", 3), ("scale", 3), ("rotation", 4)):
+        if name in node:
+            values = node[name]
+            if (not isinstance(values, list) or len(values) != size
+                    or any(type(v) not in (int, float) or not math.isfinite(v) for v in values)):
+                raise MeshParseError(f"GLB node {name} must contain {size} finite numbers.")
     if "matrix" in node:
         m = node["matrix"]
-        if len(m) != 16:
-            raise MeshParseError("Invalid GLB node matrix length.")
+        if any(name in node for name in ("translation", "rotation", "scale")):
+            raise MeshParseError("GLB node cannot combine matrix and TRS transforms.")
+        if [m[i] for i in (3, 7, 11, 15)] != [0, 0, 0, 1]:
+            raise MeshParseError("GLB node matrix must be affine.")
         return tuple(tuple(float(m[4 * col + row]) for col in range(4)) for row in range(4))
     tx, ty, tz = (float(v) for v in node.get("translation", (0.0, 0.0, 0.0)))
     sx, sy, sz = (float(v) for v in node.get("scale", (1.0, 1.0, 1.0)))
     x, y, z, w = (float(v) for v in node.get("rotation", (0.0, 0.0, 0.0, 1.0)))
+    if not math.isclose(math.hypot(x, y, z, w), 1.0, rel_tol=1e-5):
+        raise MeshParseError("GLB node rotation must be a unit quaternion.")
     return (
         ((1.0 - 2.0 * (y * y + z * z)) * sx, 2.0 * (x * y - z * w) * sy, 2.0 * (x * z + y * w) * sz, tx),
         (2.0 * (x * y + z * w) * sx, (1.0 - 2.0 * (x * x + z * z)) * sy, 2.0 * (y * z - x * w) * sz, ty),
@@ -258,13 +278,20 @@ def _extract_glb_images(model: dict, data: memoryview) -> tuple[EmbeddedImageInf
                 w, h, mime = parse_image_dimensions(raw, declared_mime or mime_from_uri)
                 results.append(EmbeddedImageInfo(idx, mime, w, h, len(raw), "data_uri"))
             else:
-                results.append(EmbeddedImageInfo(idx, declared_mime or "external", None, None, 0, "external_uri"))
+                raise MeshParseError("External images cannot be measured by this offline embedded-image profile.")
+        else:
+            raise MeshParseError("GLB image must have a bufferView or base64 data URI.")
+        if w is None or h is None:
+            raise MeshParseError("GLB image has no readable PNG/JPEG dimensions.")
     return tuple(results)
 
 
 def parse_glb(path: Path) -> ParsedMesh:
     """Parse a static GLB 2.0 binary file into triangles (mm), scene counts, and embedded images."""
-    raw = path.read_bytes()
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_GLB_BYTES + 1)
+    if len(raw) > MAX_GLB_BYTES:
+        raise MeshParseError("GLB byte count exceeds 64 MiB limit.")
     if len(raw) < 20:
         raise MeshParseError("Incomplete GLB header or JSON chunk.")
     magic, version, length = struct.unpack_from("<4sII", raw)
@@ -291,7 +318,7 @@ def parse_glb(path: Path) -> ParsedMesh:
         raise MeshParseError("Missing GLB JSON chunk.")
     try:
         model = json.loads(bytes(chunks[b"JSON"]).decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as exc:
+    except (UnicodeDecodeError, ValueError, RecursionError) as exc:
         raise MeshParseError(f"Invalid GLB JSON chunk: {exc}") from exc
 
     if not isinstance(model, dict) or model.get("asset", {}).get("version") != "2.0":
@@ -327,6 +354,7 @@ def parse_glb(path: Path) -> ParsedMesh:
     visited: set[int] = set()
     triangles_mm: list[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]] = []
     primitive_count = 0
+    expanded_vertices = 0
 
     while pending:
         node_id, parent_mat = pending.pop()
@@ -349,6 +377,10 @@ def parse_glb(path: Path) -> ParsedMesh:
             attrs = primitive.get("attributes", {})
             if "POSITION" not in attrs:
                 raise MeshParseError("GLB primitive is missing POSITION attribute.")
+            position_count = _entry(model.get("accessors", []), attrs["POSITION"], "accessor").get("count")
+            if type(position_count) is not int or not 1 <= position_count <= MAX_GLB_VERTICES - expanded_vertices:
+                raise MeshParseError("GLB scene exceeds expanded vertex limit.")
+            expanded_vertices += position_count
             positions = _read_accessor(model, data, attrs["POSITION"], position=True)
             transformed = [_transform_point_mm(world, positions[i]) for i in range(len(positions))]
             if "indices" in primitive:
@@ -361,6 +393,9 @@ def parse_glb(path: Path) -> ParsedMesh:
                 idx_seq = list(range(len(transformed)))
 
             primitive_count += 1
+            face_count = len(idx_seq) // 3 if mode == 4 else max(0, len(idx_seq) - 2)
+            if len(triangles_mm) + face_count > MAX_GLB_FACES:
+                raise MeshParseError("GLB scene exceeds expanded triangle limit.")
             if mode == 4:
                 if len(idx_seq) % 3 != 0 or len(idx_seq) == 0:
                     raise MeshParseError("GLB TRIANGLES primitive vertex count must be a nonzero multiple of 3.")

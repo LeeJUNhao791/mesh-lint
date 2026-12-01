@@ -9,6 +9,10 @@ This document defines the deterministic audit contract for `mesh-lint` (`v0.1.0-
   - Supports `TRIANGLES` (`mode=4`), `TRIANGLE_STRIP` (`mode=5`), and `TRIANGLE_FAN` (`mode=6`), indexed (`uint8`/`uint16`/`uint32`) and non-indexed `float32 VEC3` positions, including interleaved `byteStride` and `sparse` accessors.
   - Extracts embedded PNG (`IHDR`) and JPEG (`SOF0`–`SOF15`) image dimensions and byte lengths from `bufferView` and base64 `data:` URIs.
   - Rejects Draco/meshopt/quantization extensions, animations, skins, and morph targets with exit code `2`.
+  - Uses a 64 MiB file limit, at most 3,000,000 elements per geometry accessor, 3,000,000 expanded positions across scene instances, and 1,000,000 expanded triangles. These parser limits return `2`; they are separate from preset budget failures (`1`).
+  - Requires finite numeric transforms, unit quaternions (relative tolerance `1e-5`), affine matrices, and mutually exclusive matrix/TRS properties. Geometry accessors must respect component alignment and buffer bounds.
+  - Rejects missing images, external image URIs, and embedded images whose PNG/JPEG dimensions cannot be read. It never fetches external resources. Header inspection does not certify that an image fully decodes.
+  - This supported-profile parser is not a complete glTF schema validator. Arithmetic that exceeds finite bounds/topology calculations returns `2`.
 - **STL (`.stl`)**: Binary STL and strict ASCII STL up to 64 MiB / 1,000,000 facets.
   - Defaults to `mm` unless `--stl-unit m` is explicitly supplied.
 
@@ -21,12 +25,14 @@ This document defines the deterministic audit contract for `mesh-lint` (`v0.1.0-
 
 ### `topology`
 - Welds vertex positions quantized to `0.0001 mm` (`round(v, 4)`) so flat-shaded GLB meshes with split UV/normal corners do not produce false boundary edges.
+  This is grid quantization, not a Euclidean distance tolerance: nearby coordinates across rounding-cell boundaries remain separate.
 - Screens undirected edge incidence across non-degenerate triangles:
   - `boundary_edges`: edge shared by `1` triangle
   - `nonmanifold_edges`: edge shared by `> 2` triangles
   - `degenerate_triangles`: repeated welded vertices or near-zero cross-product area
 - Passing requires `boundary_edges == 0`, `nonmanifold_edges == 0`, and `degenerate_triangles == 0`.
 - **Scope limit**: Edge-incidence screening does not test vertex-link manifoldness, self-intersections, shell overlap, or physical manufacturability.
+  `duplicate_triangles` counts repeated welded face groups as a diagnostic; it is not an additional failure condition. Two coincident triangles can therefore pass this limited incidence screen. `watertight_candidate` is not a watertightness certificate.
 
 ### `pivot_grounding`
 - Measures `min_y_mm` against the `y = 0` ground plane (`grounding_tolerance_mm = 1.0 mm`):
