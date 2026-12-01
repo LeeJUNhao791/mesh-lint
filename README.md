@@ -68,6 +68,10 @@ See [SKILL.md](SKILL.md) for agent integration instructions and [docs/design/con
 
 ## Verification
 
+See the [actual CAD export acceptance example](examples/ribbed-bracket/README.md)
+for immutable OpenCascade GLB/STL inputs, axis-specific dimension contracts,
+expected off-center findings, and world-transform/SVG numeric checks.
+
 ```sh
 python -B -m unittest discover -s tests -t . -v
 ```

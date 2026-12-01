@@ -68,6 +68,9 @@ Agent 集成指引见 [SKILL.md](SKILL.md)，完整 JSON/边界契约见 [docs/d
 
 ## 运行测试
 
+参见[实际 CAD 导出验收示例](examples/ribbed-bracket/README.md)：包含固定版本的
+OpenCascade GLB/STL 输入、按坐标轴区分的尺寸合同、预期偏心发现，以及世界变换和 SVG 数值检查。
+
 ```sh
 python -B -m unittest discover -s tests -t . -v
 ```
