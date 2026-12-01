@@ -1,0 +1,7 @@
+# Preserve exact bytes of binary fixtures and deterministic SVG assets.
+examples/*.glb -text
+examples/*.stl -text
+docs/assets/*.svg -text
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf

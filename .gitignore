@@ -1,0 +1,11 @@
+# Python caches and local virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/.venv/
+/venv/
+
+# Local generated audit bundles
+/lint-out/
+/out/
+*.svg.tmp

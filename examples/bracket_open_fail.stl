@@ -1,0 +1,72 @@
+solid mesh_lint_fixture
+  facet normal 0 0 1
+    outer loop
+      vertex -20 12 -10
+      vertex -20 42 -10
+      vertex 20 42 -10
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -20 12 -10
+      vertex 20 42 -10
+      vertex 20 12 -10
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -20 12 10
+      vertex 20 12 10
+      vertex 20 42 10
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -20 12 10
+      vertex 20 42 10
+      vertex -20 42 10
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -20 12 -10
+      vertex 20 12 -10
+      vertex 20 12 10
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -20 12 -10
+      vertex 20 12 10
+      vertex -20 12 10
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -20 12 -10
+      vertex -20 12 10
+      vertex -20 42 10
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -20 12 -10
+      vertex -20 42 10
+      vertex -20 42 -10
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 20 12 -10
+      vertex 20 42 -10
+      vertex 20 42 10
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 20 12 -10
+      vertex 20 42 10
+      vertex 20 12 10
+    endloop
+  endfacet
+endsolid mesh_lint_fixture
