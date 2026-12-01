@@ -3,7 +3,7 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/LeeJUNhao791/mesh-lint/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/mesh-lint/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mesh-lint)](https://github.com/LeeJUNhao791/mesh-lint/releases/latest)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mesh-lint?include_prereleases)](https://github.com/LeeJUNhao791/mesh-lint/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 零依赖 3D 资产四维质检工具：离线筛查静态 `.glb` 与 `.stl` 模型的单位缩放错误、拓扑缺陷、悬空/偏心锚点与 WebGL 资源预算超标。

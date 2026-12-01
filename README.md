@@ -3,7 +3,7 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/LeeJUNhao791/mesh-lint/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/mesh-lint/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mesh-lint)](https://github.com/LeeJUNhao791/mesh-lint/releases/latest)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mesh-lint?include_prereleases)](https://github.com/LeeJUNhao791/mesh-lint/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Zero-dependency 4-dimensional linter for static `.glb` and `.stl` 3D assets — catch unit scale errors, broken topology, floating pivots, and WebGL budget overruns before publishing or handing off to AI 3D agents.
