@@ -1,6 +1,6 @@
 # MeshLint Contract & Design Specification
 
-This document defines the deterministic audit contract for `mesh-lint` (`v0.1.0-preview.1`).
+This document defines the deterministic audit contract for `mesh-lint` (`v0.1.0-preview.2`).
 
 ## 1. Supported Inputs
 
@@ -8,7 +8,8 @@ This document defines the deterministic audit contract for `mesh-lint` (`v0.1.0-
   - Traverses active scene nodes, applying `matrix` or `translation`/`rotation`/`scale` transforms into world coordinates (meters, Y-up).
   - Supports `TRIANGLES` (`mode=4`), `TRIANGLE_STRIP` (`mode=5`), and `TRIANGLE_FAN` (`mode=6`), indexed (`uint8`/`uint16`/`uint32`) and non-indexed `float32 VEC3` positions, including interleaved `byteStride` and `sparse` accessors.
   - Extracts embedded PNG (`IHDR`) and JPEG (`SOF0`–`SOF15`) image dimensions and byte lengths from `bufferView` and base64 `data:` URIs.
-  - Rejects Draco/meshopt/quantization extensions, animations, skins, and morph targets with exit code `2`.
+  - Rejects Draco/meshopt/quantization extensions, animations, skins, and morph targets with exit code `2`. Instancing/compression payloads on nodes, primitives, and buffer views are rejected even if an exporter omits `extensionsUsed`; active node skin references are rejected even when the skin table is missing.
+  - Accepts absent `asset.minVersion` or `"2.0"`; other values are outside this static 2.0 profile and return `2`.
   - Uses a 64 MiB file limit, at most 3,000,000 elements per geometry accessor, 3,000,000 expanded positions across scene instances, and 1,000,000 expanded triangles. These parser limits return `2`; they are separate from preset budget failures (`1`).
   - Requires finite numeric transforms, unit quaternions (relative tolerance `1e-5`), affine matrices, and mutually exclusive matrix/TRS properties. Geometry accessors must respect component alignment and buffer bounds.
   - Rejects missing images, external image URIs, and embedded images whose PNG/JPEG dimensions cannot be read. It never fetches external resources. Header inspection does not certify that an image fully decodes.

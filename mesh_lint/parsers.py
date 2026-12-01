@@ -323,6 +323,8 @@ def parse_glb(path: Path) -> ParsedMesh:
 
     if not isinstance(model, dict) or model.get("asset", {}).get("version") != "2.0":
         raise MeshParseError("Expected a glTF 2.0 asset.")
+    if model["asset"].get("minVersion", "2.0") != "2.0":
+        raise MeshParseError("Unsupported glTF asset.minVersion (expected 2.0).")
     if model.get("animations") or model.get("skins"):
         raise MeshParseError("Animations and skins are outside static GLB scope.")
 
@@ -331,6 +333,12 @@ def parse_glb(path: Path) -> ParsedMesh:
         ext for ext in model.get("extensionsRequired", [])
         if ext not in ALLOWED_REQUIRED_EXTENSIONS
     )
+    # Inspect payload locations too: malformed exporters may omit extensionsUsed.
+    extension_objects = list(model.get("nodes", [])) + list(model.get("bufferViews", []))
+    for mesh in model.get("meshes", []):
+        extension_objects.extend(mesh.get("primitives", []))
+    for obj in extension_objects:
+        unsupported.update(UNSUPPORTED_GLTF_EXTENSIONS.intersection(obj.get("extensions", {})))
     if unsupported:
         raise MeshParseError(f"Unsupported glTF extensions: {', '.join(sorted(unsupported))}.")
 
@@ -362,6 +370,8 @@ def parse_glb(path: Path) -> ParsedMesh:
             raise MeshParseError("GLB scene graph contains a cycle or shared node reference.")
         visited.add(node_id)
         node = _entry(nodes, node_id, "node")
+        if "skin" in node:
+            raise MeshParseError("Node skin references are outside static GLB scope.")
         world = _mat4_mul(parent_mat, _node_matrix(node))
         for child_id in node.get("children", []):
             pending.append((child_id, world))
