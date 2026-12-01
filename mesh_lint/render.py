@@ -118,10 +118,14 @@ def render_xray_svg(report: dict[str, Any], diagnostics: dict[str, Any]) -> str:
             lines.append(f'      <line x1="{vx}" y1="{gy:.1f}" x2="{vx + vw}" y2="{gy:.1f}" stroke="#17253b" stroke-width="1"/>')
 
         # Ground plane y=0 or origin crosshair
-        if has_ground_y and v_low <= 0.0 <= v_high:
+        if has_ground_y and v == 1 and v_low <= 0.0 <= v_high:
             _, gy0 = proj((0.0, 0.0, 0.0))
             lines.append(f'      <line x1="{vx}" y1="{gy0:.2f}" x2="{vx + vw}" y2="{gy0:.2f}" stroke="#22c55e" stroke-width="1.2" stroke-dasharray="6 4" stroke-opacity="0.8"/>')
             lines.append(f'      <text x="{vx + 6}" y="{gy0 - 4:.2f}" font-size="10" fill="#4ade80">y=0</text>')
+        elif has_ground_y and u == 1 and u_low <= 0.0 <= u_high:
+            gx0, _ = proj((0.0, 0.0, 0.0))
+            lines.append(f'      <line x1="{gx0:.2f}" y1="{vy}" x2="{gx0:.2f}" y2="{vy + vh}" stroke="#22c55e" stroke-width="1.2" stroke-dasharray="6 4" stroke-opacity="0.8"/>')
+            lines.append(f'      <text x="{gx0 + 6:.2f}" y="{vy + 12}" font-size="10" fill="#4ade80">y=0</text>')
         elif not has_ground_y and u_low <= 0.0 <= u_high and v_low <= 0.0 <= v_high:
             ox, oy = proj((0.0, 0.0, 0.0))
             lines.append(f'      <line x1="{ox - 8:.2f}" y1="{oy:.2f}" x2="{ox + 8:.2f}" y2="{oy:.2f}" stroke="#22c55e" stroke-width="1.5"/>')

@@ -68,8 +68,6 @@
       <line x1="24" y1="181.0" x2="324" y2="181.0" stroke="#17253b" stroke-width="1"/>
       <line x1="249.0" y1="46" x2="249.0" y2="316" stroke="#17253b" stroke-width="1"/>
       <line x1="24" y1="248.5" x2="324" y2="248.5" stroke="#17253b" stroke-width="1"/>
-      <line x1="24" y1="181.00" x2="324" y2="181.00" stroke="#22c55e" stroke-width="1.2" stroke-dasharray="6 4" stroke-opacity="0.8"/>
-      <text x="30" y="177.00" font-size="10" fill="#4ade80">y=0</text>
       <rect x="40.00" y="121.50" width="268.00" height="119.00" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>
       <path d="M40.00,240.50L308.00,240.50M308.00,240.50L308.00,240.50M40.00,240.50L308.00,240.50M308.00,240.50L40.00,240.50M40.00,240.50L40.00,240.50M40.00,121.50L40.00,121.50M40.00,121.50L308.00,121.50M40.00,121.50L308.00,121.50M308.00,121.50L308.00,121.50M40.00,121.50L308.00,121.50M40.00,240.50L40.00,121.50M40.00,240.50L40.00,121.50M40.00,240.50L40.00,121.50M40.00,240.50L308.00,121.50M308.00,240.50L308.00,121.50M308.00,240.50L308.00,121.50M40.00,240.50L308.00,121.50M40.00,121.50L133.80,181.00M40.00,240.50L133.80,181.00" fill="none" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.38"/>
       <line data-category="boundary_edge" x1="308.00" y1="240.50" x2="308.00" y2="240.50" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"><title>Boundary edge (incidence=1)</title></line>
