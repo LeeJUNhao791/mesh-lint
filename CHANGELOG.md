@@ -1,10 +1,14 @@
 # Changelog
 
-## [v0.1.0-preview.2] - Unreleased
+## Unreleased
 
-- Reject unsupported `asset.minVersion` values and active node skin references even when skin data is absent, instead of reporting static geometry as a pass.
-- Reject instancing and compressed-geometry extension payloads on nodes, primitives, and buffer views even when `extensionsUsed` is missing or incomplete.
-- Add CLI regressions for these false-pass cases; preserve supported static GLB/STL behavior and document the profile boundary.
+## [v0.1.0-preview.2] - 2026-12-01
+
+- Add immutable OpenCascade RB-001 Rev A ribbed bracket `.glb` and `.stl` acceptance fixtures (`examples/ribbed-bracket/`), axis-specific dimension contracts (`expected-glb.json`, `expected-stl.json`), provenance/reproduction docs, and verification links in `README.md` and `README.zh-CN.md` (#1).
+- Add `tests/test_cad_exports.py` verifying fixture SHA-256 hashes, CLI exit codes/JSON parity, world-space dimensions, edge-incidence topology, grounding/off-center `PIVOT_OFF_CENTER_XZ` findings, nested world-transform control (`PIVOT_FLOATING`), and `report-xray.svg` / `report.html` numeric bounds and labels (#1).
+- Reject unsupported `asset.minVersion` values and active node skin references even when skin data is absent, instead of reporting static geometry as a pass (#2).
+- Reject instancing and compressed-geometry extension payloads on nodes, primitives, and buffer views even when `extensionsUsed` is missing or incomplete (#2).
+- Add CLI regressions (`tests/test_boundaries.py`) for these false-pass cases; preserve supported static GLB/STL behavior, document the profile boundary in `docs/design/contract.md`, and bump version to `0.1.0-preview.2` (#2).
 
 ## [v0.1.0-preview.1] - 2026-12-01
 
