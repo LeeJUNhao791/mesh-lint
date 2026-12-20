@@ -12,6 +12,10 @@ Zero-dependency 4-dimensional linter for static `.glb` and `.stl` 3D assets — 
 
 ![MeshLint 三视图 X-Ray 诊断卡：展示包围盒尺寸、边界边、非流形边、悬空锚点与 4096px 纹理超标](docs/assets/meshlint-demo.svg)
 
+![MeshLint 15 秒离线命令行演示：覆盖 GLB/STL 缺陷拦截、确定性修复建议、防覆盖保护与干净合成夹具通过](docs/assets/meshlint-demo.gif)
+
+*15 秒终端回放由内置合成夹具上的真实离线 `mesh_lint` 命令行执行结果渲染生成（`crate_fail.glb`、`crate_pass.glb`、`bracket_open_fail.stl`、`bracket_pass.stl`；非真实 CAD 工程录制）。完整脱敏逐字记录见 [meshlint-demo-transcript.txt](docs/assets/meshlint-demo-transcript.txt)。*
+
 ## 快速开始
 
 核心 CLI 与单元测试仅依赖 Python 3.11+ 标准库，**零第三方依赖**。

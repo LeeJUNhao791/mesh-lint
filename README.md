@@ -12,6 +12,10 @@ Zero-dependency 4-dimensional linter for static `.glb` and `.stl` 3D assets — 
 
 ![MeshLint X-Ray 3-view diagnostic card showing bounding-box spans, boundary edges, non-manifold edge, floating pivot, and 4096px texture violation](docs/assets/meshlint-demo.svg)
 
+![15-second offline CLI walkthrough of MeshLint catching GLB/STL failures, emitting deterministic repair hints, guarding existing --out paths, and passing clean synthetic fixtures](docs/assets/meshlint-demo.gif)
+
+*15-second terminal replay rendered from real offline `mesh_lint` CLI runs on bundled synthetic fixtures (`crate_fail.glb`, `crate_pass.glb`, `bracket_open_fail.stl`, `bracket_pass.stl`; not real-world CAD recordings). See the [verbatim sanitized transcript](docs/assets/meshlint-demo-transcript.txt).*
+
 ## Quick Start
 
 Requires Python 3.11+ with **zero third-party dependencies** for the core CLI and tests.

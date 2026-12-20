@@ -1,0 +1,461 @@
+# MeshLint — Actual Offline CLI Execution Transcript
+# Provenance: Executed locally with Python 3.11.4 stdlib (tool_version=0.1.0-preview.2).
+# Fixtures: Bundled synthetic assets under examples/ (not real-world CAD recordings).
+# Redactions: Host-specific temporary paths replaced with <OUT_DIR>.
+
+
+=== 1/5 GLB fail + deterministic repair hints + X-Ray bundle ===
+$ python -B -m mesh_lint check examples/crate_fail.glb --expect examples/expected_crate.json --format agent-json --out <OUT_DIR>
+{
+  "schema_version": "1.0",
+  "tool": "mesh-lint",
+  "tool_version": "0.1.0-preview.2",
+  "status": "fail",
+  "exit_code": 1,
+  "preset": "webgl-mobile",
+  "file": "examples/crate_fail.glb",
+  "format": "glb",
+  "summary": {
+    "triangle_count": 11,
+    "primitive_count": 1,
+    "node_count": 1,
+    "image_count": 1,
+    "stl_encoding": null
+  },
+  "dimensions": {
+    "geometry_units": {
+      "status": "fail",
+      "source_unit": "m",
+      "bbox_min_mm": [
+        -50.00000074505806,
+        19.999999552965164,
+        -19.999999552965164
+      ],
+      "bbox_max_mm": [
+        100.00000149011612,
+        100.00000149011612,
+        19.999999552965164
+      ],
+      "dimensions_mm": {
+        "x": 150.00000223517418,
+        "y": 80.00000193715096,
+        "z": 39.99999910593033
+      },
+      "dimensions_m": {
+        "x": 0.15000000223517418,
+        "y": 0.08000000193715096,
+        "z": 0.03999999910593033
+      },
+      "unit_scale_mismatch": false,
+      "detected_scale_factor": null,
+      "mode": "expectation_contract",
+      "expected_mm": {
+        "x": 120.0,
+        "y": 80.0,
+        "z": 40.0
+      },
+      "tolerance_mm": 0.5,
+      "deviation_mm": {
+        "x": 30.00000223517418,
+        "y": 1.9371509552001953e-06,
+        "z": -8.940696716308594e-07
+      },
+      "out_of_tolerance_axes": [
+        "x"
+      ],
+      "diagnosis": "Axis span(s) x exceed +/-0.5 mm tolerance."
+    },
+    "topology": {
+      "status": "fail",
+      "watertight_candidate": false,
+      "unique_vertices": 9,
+      "unique_edges": 19,
+      "boundary_edges": 6,
+      "nonmanifold_edges": 1,
+      "degenerate_triangles": 0,
+      "duplicate_triangles": 0,
+      "note": "Edge-incidence screen only; does not test self-intersection or vertex-link manifoldness."
+    },
+    "pivot_grounding": {
+      "status": "fail",
+      "min_y_mm": 19.999999552965164,
+      "min_y_m": 0.019999999552965164,
+      "grounding_state": "floating",
+      "grounding_tolerance_mm": 1.0,
+      "center_x_mm": 25.00000037252903,
+      "center_z_mm": 0.0,
+      "xz_radial_offset_mm": 25.00000037252903,
+      "xz_centered": false,
+      "center_xz_tolerance_mm": 5.0
+    },
+    "webgl_budget": {
+      "status": "fail",
+      "applicable": true,
+      "triangles": 11,
+      "max_triangles": 50000,
+      "primitives": 1,
+      "max_primitives": 16,
+      "nodes": 1,
+      "max_nodes": 64,
+      "image_count": 1,
+      "max_texture_dim": 4096,
+      "max_texture_dim_budget": 2048,
+      "embedded_image_bytes": 68,
+      "max_embedded_image_bytes": 4194304,
+      "images": [
+        {
+          "index": 0,
+          "mime_type": "image/png",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 68,
+          "source": "bufferView"
+        }
+      ],
+      "violations": [
+        "max_texture_dim"
+      ]
+    }
+  },
+  "repair_hints": [
+    {
+      "dimension": "geometry_units",
+      "code": "DIMENSION_CONTRACT_MISMATCH",
+      "severity": "error",
+      "summary": "Axis span(s) x exceed +/-0.5 mm tolerance.",
+      "action": "Verify target CAD dimensions and axis orientation (GLB is Y-up in meters; STL is typically mm)."
+    },
+    {
+      "dimension": "topology",
+      "code": "BOUNDARY_EDGES_OPEN",
+      "severity": "error",
+      "summary": "Found 6 open boundary edge(s) (incidence == 1).",
+      "action": "Merge vertices by distance and cap/bridge open boundary loops so every edge is shared by 2 triangles."
+    },
+    {
+      "dimension": "topology",
+      "code": "NON_MANIFOLD_EDGES",
+      "severity": "error",
+      "summary": "Found 1 non-manifold edge(s) (incidence > 2).",
+      "action": "Remove interior faces, T-junction fins, or duplicate overlapping shells sharing an edge."
+    },
+    {
+      "dimension": "pivot_grounding",
+      "code": "PIVOT_FLOATING",
+      "severity": "error",
+      "summary": "Model floats above ground plane by min_y = 20.000 mm (0.020000 m).",
+      "action": "Translate geometry along Y by -0.020000 m (-20.000 mm) so min_y == 0."
+    },
+    {
+      "dimension": "pivot_grounding",
+      "code": "PIVOT_OFF_CENTER_XZ",
+      "severity": "error",
+      "summary": "Bounding-box X/Z center is offset at (25.000, 0.000) mm.",
+      "action": "Translate geometry by X=-0.025000 m, Z=0.000000 m to center at origin."
+    },
+    {
+      "dimension": "webgl_budget",
+      "code": "TEXTURE_DIM_EXCEEDED",
+      "severity": "error",
+      "summary": "Max embedded texture dimension 4096 px exceeds webgl-mobile limit (2048 px).",
+      "action": "Resize embedded PNG/JPEG textures so width and height are <= 2048 px."
+    }
+  ]
+}
+[bundle_files] report-xray.svg (15791 B), report.html (7478 B), report.json (4610 B)
+[exit_code=1]
+
+=== 2/5 GLB pass against dimension contract ===
+$ python -B -m mesh_lint check examples/crate_pass.glb --expect examples/expected_crate.json
+{
+  "schema_version": "1.0",
+  "tool": "mesh-lint",
+  "tool_version": "0.1.0-preview.2",
+  "status": "pass",
+  "exit_code": 0,
+  "preset": "webgl-mobile",
+  "file": "examples/crate_pass.glb",
+  "format": "glb",
+  "summary": {
+    "triangle_count": 12,
+    "primitive_count": 1,
+    "node_count": 1,
+    "image_count": 1,
+    "stl_encoding": null
+  },
+  "dimensions": {
+    "geometry_units": {
+      "status": "pass",
+      "source_unit": "m",
+      "bbox_min_mm": [
+        -59.99999865889549,
+        0.0,
+        -19.999999552965164
+      ],
+      "bbox_max_mm": [
+        59.99999865889549,
+        79.99999821186066,
+        19.999999552965164
+      ],
+      "dimensions_mm": {
+        "x": 119.99999731779099,
+        "y": 79.99999821186066,
+        "z": 39.99999910593033
+      },
+      "dimensions_m": {
+        "x": 0.11999999731779099,
+        "y": 0.07999999821186066,
+        "z": 0.03999999910593033
+      },
+      "unit_scale_mismatch": false,
+      "detected_scale_factor": null,
+      "mode": "expectation_contract",
+      "expected_mm": {
+        "x": 120.0,
+        "y": 80.0,
+        "z": 40.0
+      },
+      "tolerance_mm": 0.5,
+      "deviation_mm": {
+        "x": -2.682209014892578e-06,
+        "y": -1.7881393432617188e-06,
+        "z": -8.940696716308594e-07
+      },
+      "out_of_tolerance_axes": []
+    },
+    "topology": {
+      "status": "pass",
+      "watertight_candidate": true,
+      "unique_vertices": 8,
+      "unique_edges": 18,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "duplicate_triangles": 0,
+      "note": "Edge-incidence screen only; does not test self-intersection or vertex-link manifoldness."
+    },
+    "pivot_grounding": {
+      "status": "pass",
+      "min_y_mm": 0.0,
+      "min_y_m": 0.0,
+      "grounding_state": "grounded",
+      "grounding_tolerance_mm": 1.0,
+      "center_x_mm": 0.0,
+      "center_z_mm": 0.0,
+      "xz_radial_offset_mm": 0.0,
+      "xz_centered": true,
+      "center_xz_tolerance_mm": 5.0
+    },
+    "webgl_budget": {
+      "status": "pass",
+      "applicable": true,
+      "triangles": 12,
+      "max_triangles": 50000,
+      "primitives": 1,
+      "max_primitives": 16,
+      "nodes": 1,
+      "max_nodes": 64,
+      "image_count": 1,
+      "max_texture_dim": 256,
+      "max_texture_dim_budget": 2048,
+      "embedded_image_bytes": 68,
+      "max_embedded_image_bytes": 4194304,
+      "images": [
+        {
+          "index": 0,
+          "mime_type": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 68,
+          "source": "bufferView"
+        }
+      ],
+      "violations": []
+    }
+  }
+}
+[exit_code=0]
+
+=== 3/5 Create-only guard refuses existing --out ===
+$ python -B -m mesh_lint check examples/crate_pass.glb --expect examples/expected_crate.json --out <OUT_DIR>
+[stderr]
+E_OUTPUT_EXISTS: <OUT_DIR>
+[stdout]
+{
+  "schema_version": "1.0",
+  "tool": "mesh-lint",
+  "tool_version": "0.1.0-preview.2",
+  "status": "invalid",
+  "exit_code": 2,
+  "error_code": "E_OUTPUT_EXISTS",
+  "error": "Output path already exists and will not be overwritten: <OUT_DIR>",
+  "file": "examples/crate_pass.glb",
+  "preset": "webgl-mobile"
+}
+[exit_code=2]
+
+=== 4/5 STL ASCII fail (open boundary + floating pivot) ===
+$ python -B -m mesh_lint check examples/bracket_open_fail.stl --preset 3d-print
+{
+  "schema_version": "1.0",
+  "tool": "mesh-lint",
+  "tool_version": "0.1.0-preview.2",
+  "status": "fail",
+  "exit_code": 1,
+  "preset": "3d-print",
+  "file": "examples/bracket_open_fail.stl",
+  "format": "stl",
+  "summary": {
+    "triangle_count": 10,
+    "primitive_count": null,
+    "node_count": null,
+    "image_count": 0,
+    "stl_encoding": "ascii"
+  },
+  "dimensions": {
+    "geometry_units": {
+      "status": "pass",
+      "source_unit": "mm",
+      "bbox_min_mm": [
+        -20.0,
+        12.0,
+        -10.0
+      ],
+      "bbox_max_mm": [
+        20.0,
+        42.0,
+        10.0
+      ],
+      "dimensions_mm": {
+        "x": 40.0,
+        "y": 30.0,
+        "z": 20.0
+      },
+      "dimensions_m": {
+        "x": 0.04,
+        "y": 0.03,
+        "z": 0.02
+      },
+      "unit_scale_mismatch": false,
+      "detected_scale_factor": null,
+      "mode": "heuristic",
+      "heuristic_bounds_mm": {
+        "min": 1.0,
+        "max": 2000.0
+      }
+    },
+    "topology": {
+      "status": "fail",
+      "watertight_candidate": false,
+      "unique_vertices": 8,
+      "unique_edges": 17,
+      "boundary_edges": 4,
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "duplicate_triangles": 0,
+      "note": "Edge-incidence screen only; does not test self-intersection or vertex-link manifoldness."
+    },
+    "pivot_grounding": {
+      "status": "fail",
+      "min_y_mm": 12.0,
+      "min_y_m": 0.012,
+      "grounding_state": "floating",
+      "grounding_tolerance_mm": 1.0,
+      "center_x_mm": 0.0,
+      "center_z_mm": 0.0,
+      "xz_radial_offset_mm": 0.0,
+      "xz_centered": true,
+      "center_xz_tolerance_mm": 5.0
+    },
+    "webgl_budget": {
+      "status": "not_applicable",
+      "applicable": false,
+      "triangles": 10,
+      "reason": "STL format has no scene nodes, draw-call primitives, or embedded textures."
+    }
+  }
+}
+[exit_code=1]
+
+=== 5/5 STL binary pass (watertight candidate + grounded) ===
+$ python -B -m mesh_lint check examples/bracket_pass.stl --preset 3d-print
+{
+  "schema_version": "1.0",
+  "tool": "mesh-lint",
+  "tool_version": "0.1.0-preview.2",
+  "status": "pass",
+  "exit_code": 0,
+  "preset": "3d-print",
+  "file": "examples/bracket_pass.stl",
+  "format": "stl",
+  "summary": {
+    "triangle_count": 12,
+    "primitive_count": null,
+    "node_count": null,
+    "image_count": 0,
+    "stl_encoding": "binary"
+  },
+  "dimensions": {
+    "geometry_units": {
+      "status": "pass",
+      "source_unit": "mm",
+      "bbox_min_mm": [
+        -20.0,
+        0.0,
+        -10.0
+      ],
+      "bbox_max_mm": [
+        20.0,
+        30.0,
+        10.0
+      ],
+      "dimensions_mm": {
+        "x": 40.0,
+        "y": 30.0,
+        "z": 20.0
+      },
+      "dimensions_m": {
+        "x": 0.04,
+        "y": 0.03,
+        "z": 0.02
+      },
+      "unit_scale_mismatch": false,
+      "detected_scale_factor": null,
+      "mode": "heuristic",
+      "heuristic_bounds_mm": {
+        "min": 1.0,
+        "max": 2000.0
+      }
+    },
+    "topology": {
+      "status": "pass",
+      "watertight_candidate": true,
+      "unique_vertices": 8,
+      "unique_edges": 18,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_triangles": 0,
+      "duplicate_triangles": 0,
+      "note": "Edge-incidence screen only; does not test self-intersection or vertex-link manifoldness."
+    },
+    "pivot_grounding": {
+      "status": "pass",
+      "min_y_mm": 0.0,
+      "min_y_m": 0.0,
+      "grounding_state": "grounded",
+      "grounding_tolerance_mm": 1.0,
+      "center_x_mm": 0.0,
+      "center_z_mm": 0.0,
+      "xz_radial_offset_mm": 0.0,
+      "xz_centered": true,
+      "center_xz_tolerance_mm": 5.0
+    },
+    "webgl_budget": {
+      "status": "not_applicable",
+      "applicable": false,
+      "triangles": 12,
+      "reason": "STL format has no scene nodes, draw-call primitives, or embedded textures."
+    }
+  }
+}
+[exit_code=0]
