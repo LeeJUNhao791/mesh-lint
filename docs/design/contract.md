@@ -1,6 +1,6 @@
 # MeshLint Contract & Design Specification
 
-This document defines the deterministic audit contract for `mesh-lint` (`v0.1.0-preview.2`).
+This document defines the deterministic audit contract for `mesh-lint` (`v0.1.0`).
 
 ## 1. Supported Inputs
 

@@ -3,7 +3,7 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/LeeJUNhao791/mesh-lint/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/mesh-lint/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mesh-lint?include_prereleases)](https://github.com/LeeJUNhao791/mesh-lint/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mesh-lint)](https://github.com/LeeJUNhao791/mesh-lint/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 零依赖 3D 资产四维质检工具：离线筛查静态 `.glb` 与 `.stl` 模型的单位缩放错误、拓扑缺陷、悬空/偏心锚点与 WebGL 资源预算超标。
@@ -72,8 +72,7 @@ Agent 集成指引见 [SKILL.md](SKILL.md)，完整 JSON/边界契约见 [docs/d
 
 ## 运行测试
 
-参见[实际 CAD 导出验收示例](examples/ribbed-bracket/README.md)：包含固定版本的
-OpenCascade GLB/STL 输入、按坐标轴区分的尺寸合同、预期偏心发现，以及世界变换和 SVG 数值检查。
+参见[实际 CAD 导出验收示例](examples/ribbed-bracket/README.md)：包含固定版本的 OpenCascade GLB/STL 输入、按坐标轴区分的尺寸合同、预期偏心发现，以及世界变换和 SVG 数值检查。
 
 ```sh
 python -B -m unittest discover -s tests -t . -v

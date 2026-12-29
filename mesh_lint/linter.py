@@ -15,7 +15,7 @@ from .render import render_static_html, render_xray_svg
 
 
 SCHEMA_VERSION = "1.0"
-TOOL_VERSION = "0.1.0-preview.2"
+TOOL_VERSION = "0.1.0"
 
 
 def _invalid_report(message: str, error_code: str = "E_INVALID_INPUT", file_path: str | None = None, preset: str | None = None) -> dict[str, Any]:
@@ -132,6 +132,7 @@ def _build_parser() -> _StrictParser:
         description="Zero-dependency 4-dimensional linter for static GLB 2.0 and STL meshes.",
         allow_abbrev=False,
     )
+    parser.add_argument("--version", action="version", version=f"mesh-lint {TOOL_VERSION}")
     sub = parser.add_subparsers(dest="command")
     check_cmd = sub.add_parser("check", help="Audit a .glb or .stl file across 4 quality dimensions.")
     check_cmd.add_argument("model", help="Path to a .glb or .stl file.")

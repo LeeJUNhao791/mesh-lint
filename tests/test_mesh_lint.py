@@ -42,6 +42,11 @@ class MeshLintCoreTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
 
+    def test_cli_version_flag(self) -> None:
+        res = _run_cli(["--version"])
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(res.stdout.strip(), "mesh-lint 0.1.0")
+
     def test_passing_glb_and_stl_examples(self) -> None:
         glb = ROOT / "examples" / "crate_pass.glb"
         expect = ROOT / "examples" / "expected_crate.json"

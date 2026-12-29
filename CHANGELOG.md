@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## [v0.1.0] - 2026-12-29
+
+- Promoted **MeshLint** (`mesh-lint`) from `v0.1.0-preview.2` to stable `v0.1.0` (`__version__` / `TOOL_VERSION` = `"0.1.0"`), preserving all static GLB/STL parser and topology boundaries.
+- Added CLI `--version` flag (`python -m mesh_lint --version` prints `mesh-lint 0.1.0`) with regression coverage in `tests/test_mesh_lint.py`.
+- Consolidated post-preview improvements: 15-second offline CLI demo GIF (`docs/assets/meshlint-demo.gif`), sanitized transcript (`docs/assets/meshlint-demo-transcript.txt`), and community guidelines (`CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, GitHub templates; #3).
+- Updated `README.md` and `README.zh-CN.md` Release badges to `/releases/latest`, updated `docs/design/contract.md` to `v0.1.0`, and aligned both bilingual READMEs to exact equal-line parity.
+
 ## [v0.1.0-preview.2] - 2026-12-01
 
 - Add immutable OpenCascade RB-001 Rev A ribbed bracket `.glb` and `.stl` acceptance fixtures (`examples/ribbed-bracket/`), axis-specific dimension contracts (`expected-glb.json`, `expected-stl.json`), provenance/reproduction docs, and verification links in `README.md` and `README.zh-CN.md` (#1).

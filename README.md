@@ -3,7 +3,7 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/LeeJUNhao791/mesh-lint/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/mesh-lint/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mesh-lint?include_prereleases)](https://github.com/LeeJUNhao791/mesh-lint/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mesh-lint)](https://github.com/LeeJUNhao791/mesh-lint/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Zero-dependency 4-dimensional linter for static `.glb` and `.stl` 3D assets — catch unit scale errors, broken topology, floating pivots, and WebGL budget overruns before publishing or handing off to AI 3D agents.
@@ -72,9 +72,7 @@ See [SKILL.md](SKILL.md) for agent integration instructions and [docs/design/con
 
 ## Verification
 
-See the [actual CAD export acceptance example](examples/ribbed-bracket/README.md)
-for immutable OpenCascade GLB/STL inputs, axis-specific dimension contracts,
-expected off-center findings, and world-transform/SVG numeric checks.
+See the [actual CAD export acceptance example](examples/ribbed-bracket/README.md) for immutable OpenCascade GLB/STL inputs, axis-specific dimension contracts, expected off-center findings, and world-transform/SVG numeric checks.
 
 ```sh
 python -B -m unittest discover -s tests -t . -v
